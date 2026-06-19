@@ -1,0 +1,330 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "HubSpot-like CRM API",
+    "version": "1.0.0",
+    "description": "Minimal HubSpot-like CRM API for contacts, deals, and companies."
+  },
+  "servers": [{ "url": "https://api.hubapi.com/crm/v3" }],
+  "paths": {
+    "/contacts/{id}": {
+      "get": {
+        "operationId": "getContact",
+        "summary": "Retrieve a contact",
+        "description": "Retrieves a CRM contact record by its ID.",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "description": "The contact ID." }],
+        "responses": {
+          "200": { "description": "Contact retrieved successfully.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Contact" } } } },
+          "404": { "description": "Contact not found." }
+        }
+      },
+      "patch": {
+        "operationId": "updateContact",
+        "summary": "Update a contact",
+        "description": "Updates property values for an existing CRM contact.",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "description": "The contact ID." }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "properties": {
+                    "type": "object",
+                    "description": "Contact property values to update.",
+                    "properties": {
+                      "email": { "type": "string", "format": "email" },
+                      "firstname": { "type": "string" },
+                      "lastname": { "type": "string" },
+                      "phone": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Contact updated successfully.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Contact" } } } },
+          "404": { "description": "Contact not found." }
+        }
+      }
+    },
+    "/contacts": {
+      "post": {
+        "operationId": "createContact",
+        "summary": "Create a contact",
+        "description": "Creates a new CRM contact record.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["properties"],
+                "properties": {
+                  "properties": {
+                    "type": "object",
+                    "required": ["email"],
+                    "description": "Contact property values.",
+                    "properties": {
+                      "email": { "type": "string", "format": "email", "example": "jane@example.com" },
+                      "firstname": { "type": "string", "example": "Jane" },
+                      "lastname": { "type": "string", "example": "Doe" },
+                      "phone": { "type": "string", "example": "+1-555-000-1234" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Contact created successfully.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Contact" } } } }
+        }
+      },
+      "get": {
+        "operationId": "listContacts",
+        "summary": "List contacts",
+        "description": "Returns a paginated list of all CRM contact records.",
+        "parameters": [
+          { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "default": 100 }, "description": "Maximum number of results to return." },
+          { "name": "after", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Pagination cursor for the next page of results." }
+        ],
+        "responses": {
+          "200": {
+            "description": "A paginated list of contacts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "results": { "type": "array", "items": { "$ref": "#/components/schemas/Contact" } },
+                    "paging": {
+                      "type": "object",
+                      "properties": {
+                        "next": { "type": "object", "properties": { "after": { "type": "string" } } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deals/{id}": {
+      "get": {
+        "operationId": "getDeal",
+        "summary": "Retrieve a deal",
+        "description": "Retrieves a CRM deal record by its ID.",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "description": "The deal ID." }],
+        "responses": {
+          "200": { "description": "Deal retrieved successfully.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Deal" } } } },
+          "404": { "description": "Deal not found." }
+        }
+      },
+      "patch": {
+        "operationId": "updateDeal",
+        "summary": "Update a deal",
+        "description": "Updates property values for an existing CRM deal.",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "description": "The deal ID." }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "properties": {
+                    "type": "object",
+                    "description": "Deal property values to update.",
+                    "properties": {
+                      "dealname": { "type": "string" },
+                      "amount": { "type": "string" },
+                      "dealstage": { "type": "string" },
+                      "closedate": { "type": "string", "format": "date" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Deal updated successfully.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Deal" } } } },
+          "404": { "description": "Deal not found." }
+        }
+      }
+    },
+    "/deals": {
+      "post": {
+        "operationId": "createDeal",
+        "summary": "Create a deal",
+        "description": "Creates a new CRM deal record.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["properties"],
+                "properties": {
+                  "properties": {
+                    "type": "object",
+                    "required": ["dealname"],
+                    "description": "Deal property values.",
+                    "properties": {
+                      "dealname": { "type": "string", "example": "Acme Corp Enterprise Plan" },
+                      "amount": { "type": "string", "example": "12000.00" },
+                      "dealstage": { "type": "string", "example": "appointmentscheduled" },
+                      "closedate": { "type": "string", "format": "date", "example": "2026-09-30" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Deal created successfully.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Deal" } } } }
+        }
+      },
+      "get": {
+        "operationId": "listDeals",
+        "summary": "List deals",
+        "description": "Returns a paginated list of all CRM deal records.",
+        "parameters": [
+          { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "default": 100 }, "description": "Maximum number of results to return." },
+          { "name": "after", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Pagination cursor for the next page of results." }
+        ],
+        "responses": {
+          "200": {
+            "description": "A paginated list of deals.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "results": { "type": "array", "items": { "$ref": "#/components/schemas/Deal" } },
+                    "paging": {
+                      "type": "object",
+                      "properties": {
+                        "next": { "type": "object", "properties": { "after": { "type": "string" } } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/companies/{id}": {
+      "get": {
+        "operationId": "getCompany",
+        "summary": "Retrieve a company",
+        "description": "Retrieves a CRM company record by its ID.",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "description": "The company ID." }],
+        "responses": {
+          "200": { "description": "Company retrieved successfully.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Company" } } } },
+          "404": { "description": "Company not found." }
+        }
+      }
+    },
+    "/companies": {
+      "post": {
+        "operationId": "createCompany",
+        "summary": "Create a company",
+        "description": "Creates a new CRM company record.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["properties"],
+                "properties": {
+                  "properties": {
+                    "type": "object",
+                    "required": ["name"],
+                    "description": "Company property values.",
+                    "properties": {
+                      "name": { "type": "string", "example": "Acme Corp" },
+                      "domain": { "type": "string", "example": "acmecorp.com" },
+                      "industry": { "type": "string", "example": "SOFTWARE" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Company created successfully.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Company" } } } }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Contact": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "101" },
+          "properties": {
+            "type": "object",
+            "properties": {
+              "email": { "type": "string", "format": "email", "example": "jane@example.com" },
+              "firstname": { "type": "string", "example": "Jane" },
+              "lastname": { "type": "string", "example": "Doe" },
+              "phone": { "type": "string", "example": "+1-555-000-1234" },
+              "createdate": { "type": "string", "format": "date-time", "example": "2023-01-01T00:00:00.000Z" }
+            }
+          },
+          "createdAt": { "type": "string", "format": "date-time", "example": "2023-01-01T00:00:00.000Z" },
+          "updatedAt": { "type": "string", "format": "date-time", "example": "2023-06-01T12:00:00.000Z" },
+          "archived": { "type": "boolean", "example": false }
+        }
+      },
+      "Deal": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "201" },
+          "properties": {
+            "type": "object",
+            "properties": {
+              "dealname": { "type": "string", "example": "Acme Corp Enterprise Plan" },
+              "amount": { "type": "string", "example": "12000.00" },
+              "dealstage": { "type": "string", "example": "appointmentscheduled" },
+              "closedate": { "type": "string", "format": "date", "example": "2026-09-30" }
+            }
+          },
+          "createdAt": { "type": "string", "format": "date-time", "example": "2023-01-01T00:00:00.000Z" },
+          "updatedAt": { "type": "string", "format": "date-time", "example": "2023-06-01T12:00:00.000Z" },
+          "archived": { "type": "boolean", "example": false }
+        }
+      },
+      "Company": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "301" },
+          "properties": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string", "example": "Acme Corp" },
+              "domain": { "type": "string", "example": "acmecorp.com" },
+              "industry": { "type": "string", "example": "SOFTWARE" }
+            }
+          },
+          "createdAt": { "type": "string", "format": "date-time", "example": "2023-01-01T00:00:00.000Z" },
+          "updatedAt": { "type": "string", "format": "date-time", "example": "2023-06-01T12:00:00.000Z" },
+          "archived": { "type": "boolean", "example": false }
+        }
+      }
+    }
+  }
+}
